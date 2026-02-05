@@ -2,13 +2,20 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react"
 import { SITE_CONFIG } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/logo"
 
 export function MobileNav() {
   const [isOpen, setIsOpen] = React.useState(false)
+  const [expandedItems, setExpandedItems] = React.useState<string[]>([])
+
+  const toggleExpand = (label: string) => {
+    setExpandedItems(prev => 
+      prev.includes(label) ? prev.filter(i => i !== label) : [...prev, label]
+    )
+  }
 
   // Prevent scrolling when menu is open
   React.useEffect(() => {
@@ -39,7 +46,7 @@ export function MobileNav() {
 
       {/* Sidebar */}
       <div className={cn(
-        "fixed inset-y-0 right-0 z-50 w-3/4 max-w-sm bg-background border-l shadow-xl transition-transform duration-300 ease-in-out p-6",
+        "fixed inset-y-0 right-0 z-[100] w-3/4 max-w-sm bg-background border-l shadow-xl transition-transform duration-300 ease-in-out p-6 overflow-y-auto",
         isOpen ? "translate-x-0" : "translate-x-full"
       )}>
         <div className="flex items-center justify-between mb-8">
@@ -53,24 +60,66 @@ export function MobileNav() {
             </button>
         </div>
 
-        <nav className="flex flex-col space-y-4">
+        <nav className="flex flex-col space-y-1">
           {SITE_CONFIG.navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setIsOpen(false)}
-              className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 border-b border-muted"
-            >
-              {item.label}
-            </Link>
+            <div key={item.label} className="border-b border-muted py-2">
+               <div className="flex items-center justify-between">
+                  <Link
+                    href={item.href}
+                    onClick={() => !item.children && setIsOpen(false)}
+                    className="text-lg font-medium text-foreground hover:text-primary transition-colors flex-1"
+                  >
+                    {item.label}
+                  </Link>
+                  {item.children && (
+                    <button 
+                      onClick={() => toggleExpand(item.label)}
+                      className="p-2 hover:bg-muted rounded-md"
+                    >
+                      <ChevronDown className={cn("h-5 w-5 transition-transform", expandedItems.includes(item.label) && "rotate-180")} />
+                    </button>
+                  )}
+               </div>
+
+               {item.children && expandedItems.includes(item.label) && (
+                 <div className="pl-4 mt-2 space-y-2 animate-in slide-in-from-top-1 px-4">
+                   {item.children.map((child) => (
+                     <div key={child.label}>
+                        <div className="flex items-center justify-between py-1">
+                           <Link
+                             href={child.href}
+                             onClick={() => !child.children && setIsOpen(false)}
+                             className="text-base text-muted-foreground hover:text-primary transition-colors flex-1"
+                           >
+                             {child.label}
+                           </Link>
+                           {child.children && (
+                             <button onClick={() => toggleExpand(child.label)}>
+                               <ChevronDown className={cn("h-4 w-4 transition-transform", expandedItems.includes(child.label) && "rotate-180")} />
+                             </button>
+                           )}
+                        </div>
+                        
+                        {child.children && expandedItems.includes(child.label) && (
+                          <div className="pl-4 mt-1 flex flex-col gap-2 border-l-2 border-muted">
+                             {child.children.map((grandChild) => (
+                               <Link
+                                 key={grandChild.label}
+                                 href={grandChild.href}
+                                 onClick={() => setIsOpen(false)}
+                                 className="text-sm text-muted-foreground/80 hover:text-primary py-1 px-2"
+                               >
+                                 {grandChild.label}
+                               </Link>
+                             ))}
+                          </div>
+                        )}
+                     </div>
+                   ))}
+                 </div>
+               )}
+            </div>
           ))}
-          <Link
-             href="/contact"
-             onClick={() => setIsOpen(false)}
-             className="mt-4 inline-flex h-10 items-center justify-center rounded-md bg-secondary px-4 text-sm font-medium text-secondary-foreground shadow hover:bg-secondary/90"
-          >
-             Contact Us
-          </Link>
         </nav>
       </div>
     </div>

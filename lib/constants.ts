@@ -4,7 +4,17 @@ export const SITE_CONFIG = {
   navItems: [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
-    { label: "Services", href: "/services" },
+    { label: "Muxaadaro", href: "/muxaadaro" },
+    { 
+      label: "Kutub", 
+      href: "/kutub",
+      children: [
+        { label: "Fiqhi", href: "/kutub/fiqhi" },
+        { label: "Siiro", href: "/kutub/siiro" },
+        { label: "Axaadiith", href: "/kutub/axaadiith" },
+        { label: "Caqiido", href: "/kutub/caqiido" },
+      ]
+    },
     { label: "Contact", href: "/contact" },
   ],
   colors: {
