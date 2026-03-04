@@ -14,35 +14,35 @@ export default function MuxaadaroPage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white pt-16 pb-20">
+    <div className="min-h-screen bg-background text-foreground pt-12 pb-20 transition-colors duration-300">
       <div className="container mx-auto px-4 md:px-6">
         {/* Header */}
-        <div className="flex flex-col items-center text-center space-y-5 mb-10">
+        <div className="flex flex-col items-center text-center space-y-4 mb-10">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-slate-900 border border-orange-500/30 text-orange-500 tracking-wide text-xs font-semibold uppercase">
-            <Mic className="h-3.5 w-3.5 fill-orange-500" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-600 dark:text-orange-500 tracking-wide text-[10px] font-bold uppercase">
+            <Mic className="h-3 w-3 fill-orange-500/20" />
             <span>Muxaadarooyinka</span>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight font-serif text-white">
-            Muxaadarooyinka & <span className="text-white/90">Qudbadaha</span>
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight font-serif text-primary uppercase">
+            Muxaadarooyinka & <span className="text-primary/90">Qudbadaha</span>
           </h1>
           
-          <p className="max-w-2xl text-slate-400 text-base md:text-lg font-medium leading-relaxed">
+          <p className="max-w-2xl text-muted-foreground text-sm md:text-base font-medium leading-relaxed">
             Dhageyso muxaadarooyinka iyo qudbadaha jimcaha ee ay jeediyay Sheekh Dr. Cabdifataax.
           </p>
         </div>
 
         {/* Tabs */}
         <div className="flex justify-center mb-10">
-          <div className="inline-flex p-1.5 bg-[#0B1120] border border-slate-800/60 rounded-full shadow-2xl">
+          <div className="inline-flex p-1.5 bg-card border border-border rounded-full shadow-lg">
             <button
               onClick={() => setActiveTab("qudbad")}
               className={cn(
-                "px-10 py-3 rounded-full text-sm font-bold transition-all duration-300 transform",
+                "px-8 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 transform",
                 activeTab === "qudbad"
-                  ? "bg-orange-500 text-black shadow-[0_0_20px_rgba(249,115,22,0.4)] scale-105"
-                  : "bg-transparent text-slate-400 hover:text-white"
+                  ? "bg-orange-500 text-white dark:text-black shadow-lg scale-105"
+                  : "bg-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               Qudbadaha Jimcaha
@@ -50,10 +50,10 @@ export default function MuxaadaroPage() {
             <button
               onClick={() => setActiveTab("muxaadaro")}
               className={cn(
-                "px-10 py-3 rounded-full text-sm font-bold transition-all duration-300 transform",
+                "px-8 py-2.5 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 transform",
                 activeTab === "muxaadaro"
-                  ? "bg-orange-500 text-black shadow-[0_0_20px_rgba(249,115,22,0.4)] scale-105"
-                  : "bg-transparent text-slate-400 hover:text-white"
+                  ? "bg-orange-500 text-white dark:text-black shadow-lg scale-105"
+                  : "bg-transparent text-muted-foreground hover:text-foreground"
               )}
             >
               Muxaadarooyinka
@@ -62,7 +62,7 @@ export default function MuxaadaroPage() {
         </div>
 
         {/* List */}
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div className="max-w-6xl mx-auto space-y-4">
           {filteredLectures.map((lecture) => (
             <LectureCard
               key={lecture.id}
@@ -78,11 +78,11 @@ export default function MuxaadaroPage() {
           ))}
 
           {filteredLectures.length === 0 && (
-            <div className="py-32 text-center">
-              <div className="h-20 w-20 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6 border border-slate-800">
-                <Mic className="h-8 w-8 text-slate-700" />
+            <div className="py-24 text-center">
+              <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 border border-border">
+                <Mic className="h-6 w-6 text-muted-foreground" />
               </div>
-              <p className="text-slate-500 text-lg">Ma jiraan wax muxaadarooyin ah oo hadda la heli karo.</p>
+              <p className="text-muted-foreground text-sm font-medium">Ma jiraan wax muxaadarooyin ah oo hadda la heli karo.</p>
             </div>
           )}
         </div>

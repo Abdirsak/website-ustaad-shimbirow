@@ -1,12 +1,16 @@
+export type NavItem = {
+  label: string;
+  href: string;
+  children?: NavItem[];
+};
+
 export const SITE_CONFIG = {
   name: "Abdifatah Shimbirow",
   description: "Building the future with excellence.",
   navItems: [
     { label: "Home", href: "/" },
-    { label: "About", href: "/about" },
-    { label: "Muxaadaro", href: "/muxaadaro" },
     { 
-      label: "Kutub", 
+      label: "Kitaabo", 
       href: "/kutub",
       children: [
         { label: "Fiqhi", href: "/kutub/fiqhi" },
@@ -15,8 +19,11 @@ export const SITE_CONFIG = {
         { label: "Caqiido", href: "/kutub/caqiido" },
       ]
     },
+    { label: "Muxaadaro", href: "/muxaadaro" },
+    { label: "Su'aalo & Jawaabo", href: "/fatwooyin" },
+    { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
-  ],
+  ] as NavItem[],
   colors: {
     primary: "#0f172a", // Navy (slate-900)
     secondary: "#f97316", // Orange (orange-500)
