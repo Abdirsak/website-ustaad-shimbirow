@@ -2,7 +2,6 @@
 
 import { X } from "lucide-react"
 import { useEffect } from "react"
-import { cn } from "@/lib/utils"
 
 interface ModalProps {
   isOpen: boolean
@@ -26,18 +25,18 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-300" 
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in duration-300" 
         onClick={onClose}
       />
       
       {/* Content */}
-      <div className="relative w-full max-w-4xl bg-[#0B1120] border border-slate-800 rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
+      <div className="relative w-full max-w-4xl bg-background border border-border rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-300">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-800">
-          <h3 className="text-xl font-bold text-white font-serif">{title}</h3>
+        <div className="flex items-center justify-between p-6 border-b border-border">
+          <h3 className="text-xl font-bold text-foreground font-serif">{title}</h3>
           <button 
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white transition-colors"
+            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-6 w-6" />
           </button>

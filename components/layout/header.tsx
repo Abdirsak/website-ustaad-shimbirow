@@ -1,17 +1,47 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { SITE_CONFIG } from "@/lib/constants"
+import { BASE_NAV_ITEMS, type NavItem } from "@/lib/constants"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Logo } from "@/components/logo"
 import { MobileNav } from "@/components/layout/mobile-nav"
 import { cn } from "@/lib/utils"
+import { buildKutubChildrenFromPayload, withKutubChildren } from "@/lib/kutub-categories"
 
 import { ChevronDown, ChevronRight } from "lucide-react"
 
 export function Header() {
   const pathname = usePathname()
+  const [navItems, setNavItems] = useState<NavItem[]>(BASE_NAV_ITEMS)
+
+  useEffect(() => {
+    let mounted = true
+
+    const loadKutubCategories = async () => {
+      try {
+        const response = await fetch("/api/category", { cache: "no-store" })
+        if (!response.ok) {
+          if (!mounted) return
+          setNavItems(withKutubChildren(BASE_NAV_ITEMS, []))
+          return
+        }
+        const payload = await response.json()
+        const kutubChildren = buildKutubChildrenFromPayload(payload)
+        if (!mounted) return
+        setNavItems(withKutubChildren(BASE_NAV_ITEMS, kutubChildren))
+      } catch {
+        if (!mounted) return
+        setNavItems(withKutubChildren(BASE_NAV_ITEMS, []))
+      }
+    }
+
+    void loadKutubCategories()
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
@@ -24,7 +54,7 @@ export function Header() {
         <div className="flex items-center gap-6">
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-6">
-            {SITE_CONFIG.navItems.map((item) => (
+            {navItems.map((item) => (
               <div key={item.label} className="relative group py-4">
                 <Link
                   href={item.href}

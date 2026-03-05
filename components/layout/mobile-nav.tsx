@@ -2,14 +2,16 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronDown, ChevronRight, Menu, X } from "lucide-react"
-import { SITE_CONFIG } from "@/lib/constants"
+import { ChevronDown, Menu, X } from "lucide-react"
+import { BASE_NAV_ITEMS, type NavItem } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/logo"
+import { buildKutubChildrenFromPayload, withKutubChildren } from "@/lib/kutub-categories"
 
 export function MobileNav() {
   const [isOpen, setIsOpen] = React.useState(false)
   const [expandedItems, setExpandedItems] = React.useState<string[]>([])
+  const [navItems, setNavItems] = React.useState<NavItem[]>(BASE_NAV_ITEMS)
 
   const toggleExpand = (label: string) => {
     setExpandedItems(prev => 
@@ -25,6 +27,33 @@ export function MobileNav() {
       document.body.style.overflow = "unset"
     }
   }, [isOpen])
+
+  React.useEffect(() => {
+    let mounted = true
+
+    const loadKutubCategories = async () => {
+      try {
+        const response = await fetch("/api/category", { cache: "no-store" })
+        if (!response.ok) {
+          if (!mounted) return
+          setNavItems(withKutubChildren(BASE_NAV_ITEMS, []))
+          return
+        }
+        const payload = await response.json()
+        const kutubChildren = buildKutubChildrenFromPayload(payload)
+        if (!mounted) return
+        setNavItems(withKutubChildren(BASE_NAV_ITEMS, kutubChildren))
+      } catch {
+        if (!mounted) return
+        setNavItems(withKutubChildren(BASE_NAV_ITEMS, []))
+      }
+    }
+
+    void loadKutubCategories()
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   return (
     <div className="md:hidden">
@@ -61,7 +90,7 @@ export function MobileNav() {
         </div>
 
         <nav className="flex flex-col space-y-1">
-          {SITE_CONFIG.navItems.map((item) => (
+          {navItems.map((item) => (
             <div key={item.label} className="border-b border-muted py-2">
                <div className="flex items-center justify-between">
                   <Link
