@@ -16,7 +16,7 @@ export default function Home() {
               
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-primary font-pacifico">
-                  BARO DIINTAADA
+                  BARO DIINTAADA & DHAQANKAAGA
                 </h1>
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-secondary font-pacifico">
                   OO MARTI HAKA NOQON
