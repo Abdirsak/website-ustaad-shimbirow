@@ -9,6 +9,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { cn } from "@/lib/utils";
+import { buildApiUrl } from "@/lib/api";
 import {
   buildKutubChildrenFromPayload,
   withKutubChildren,
@@ -75,7 +76,9 @@ export function Header() {
 
     const loadKutubCategories = async () => {
       try {
-        const response = await fetch("/api/category", { cache: "no-store" });
+        const response = await fetch(buildApiUrl("/category"), {
+          cache: "no-store",
+        });
         if (!response.ok) {
           if (!mounted) return;
           setNavItems(withKutubChildren(BASE_NAV_ITEMS, []));

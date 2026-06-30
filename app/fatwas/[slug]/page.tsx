@@ -1,104 +1,119 @@
-import Link from "next/link"
-import Image from "next/image"
-import { Calendar, ChevronRight, MessageCircleQuestion, User } from "lucide-react"
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Calendar,
+  ChevronRight,
+  MessageCircleQuestion,
+  User,
+} from "lucide-react";
+import { buildApiUrl } from "@/lib/api";
 
 type BackendFatwa = {
-  _id: string
-  question?: string
-  topic?: string
-  slug?: string
-  answer?: string | null
-  image?: string | null
-  videoFile?: string | null
-  isActive?: boolean
-  createdAt?: string
+  _id: string;
+  question?: string;
+  topic?: string;
+  slug?: string;
+  answer?: string | null;
+  image?: string | null;
+  videoFile?: string | null;
+  isActive?: boolean;
+  createdAt?: string;
   createdBy?: {
-    _id?: string
-    name?: string
-  } | null
-}
+    _id?: string;
+    name?: string;
+  } | null;
+};
 
 type FatwasResponse = {
-  status?: boolean
+  status?: boolean;
   data?: {
-    fatwas?: BackendFatwa[]
-  }
-}
+    fatwas?: BackendFatwa[];
+  };
+};
 
 function formatDate(value?: string): string {
-  if (!value) return "Taariikh lama helin"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "Taariikh lama helin"
+  if (!value) return "Taariikh lama helin";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Taariikh lama helin";
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
-  })
+  });
 }
 
 function resolveImage(value?: string | null): string | null {
-  if (!value) return null
-  const image = value.trim()
-  if (!image || image.toLowerCase().includes("no-image")) return null
-  if (image.startsWith("data:image/")) return image
-  if (image.startsWith("/") || /^https?:\/\//i.test(image)) return image
-  return null
+  if (!value) return null;
+  const image = value.trim();
+  if (!image || image.toLowerCase().includes("no-image")) return null;
+  if (image.startsWith("data:image/")) return image;
+  if (image.startsWith("/") || /^https?:\/\//i.test(image)) return image;
+  return null;
 }
 
 function getYoutubeEmbedUrl(url?: string | null): string | null {
-  if (!url) return null
-  const value = url.trim()
-  if (!value) return null
+  if (!url) return null;
+  const value = url.trim();
+  if (!value) return null;
 
   const match = value.match(
-    /^.*(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*$/
-  )
+    /^.*(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*$/,
+  );
   if (match && match[1] && match[1].length === 11) {
-    return `https://www.youtube.com/embed/${match[1]}`
+    return `https://www.youtube.com/embed/${match[1]}`;
   }
 
-  return value.includes("youtube.com/embed/") ? value : null
+  return value.includes("youtube.com/embed/") ? value : null;
 }
 
-export default async function FatwaDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const baseUrl = process.env.VITE_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL
+export default async function FatwaDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
 
-  if (!baseUrl) {
-    return <div className="p-20 text-center">API URL lama helin.</div>
-  }
-
-  let fatwas: BackendFatwa[] = []
+  let fatwas: BackendFatwa[] = [];
   try {
-    const response = await fetch(`${baseUrl}/fatwas`, {
+    const response = await fetch(buildApiUrl("/fatwas"), {
       cache: "no-store",
       headers: { Accept: "application/json" },
-    })
+    });
     if (response.ok) {
-      const payload = (await response.json()) as FatwasResponse
-      fatwas = payload.data?.fatwas ?? []
+      const payload = (await response.json()) as FatwasResponse;
+      fatwas = payload.data?.fatwas ?? [];
     }
   } catch {
-    return <div className="p-20 text-center">Xogta fatwooyinka lama heli karo hadda.</div>
+    return (
+      <div className="p-20 text-center">
+        Xogta fatwooyinka lama heli karo hadda.
+      </div>
+    );
   }
 
-  const fatwa = fatwas.find((item) => item.slug === slug && item.isActive !== false)
+  const fatwa = fatwas.find(
+    (item) => item.slug === slug && item.isActive !== false,
+  );
   if (!fatwa) {
-    return <div className="p-20 text-center">Fatwadan lama helin.</div>
+    return <div className="p-20 text-center">Fatwadan lama helin.</div>;
   }
 
-  const imageUrl = resolveImage(fatwa.image)
-  const embedUrl = getYoutubeEmbedUrl(fatwa.videoFile)
-  const hasAnswer = Boolean(fatwa.answer && fatwa.answer.trim())
-  const hasVideo = Boolean(fatwa.videoFile && fatwa.videoFile.trim())
+  const imageUrl = resolveImage(fatwa.image);
+  const embedUrl = getYoutubeEmbedUrl(fatwa.videoFile);
+  const hasAnswer = Boolean(fatwa.answer && fatwa.answer.trim());
+  const hasVideo = Boolean(fatwa.videoFile && fatwa.videoFile.trim());
 
   return (
     <div className="min-h-screen bg-background text-foreground pt-16 pb-20">
       <div className="container mx-auto px-4 md:px-6 max-w-5xl">
         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
-          <Link href="/" className="hover:text-primary">Home</Link>
+          <Link href="/" className="hover:text-primary">
+            Home
+          </Link>
           <ChevronRight className="h-4 w-4" />
-          <Link href="/fatwas" className="hover:text-primary">Fatwoyinka</Link>
+          <Link href="/fatwas" className="hover:text-primary">
+            Fatwoyinka
+          </Link>
           <ChevronRight className="h-4 w-4" />
           <span className="text-foreground font-medium">Faahfaahin</span>
         </div>
@@ -123,7 +138,12 @@ export default async function FatwaDetailPage({ params }: { params: Promise<{ sl
 
           {imageUrl ? (
             <div className="relative w-full h-56 md:h-72 rounded-xl overflow-hidden border border-border mb-6">
-              <Image src={imageUrl} alt={fatwa.topic || fatwa.question || "Fatwa"} fill className="object-cover" />
+              <Image
+                src={imageUrl}
+                alt={fatwa.topic || fatwa.question || "Fatwa"}
+                fill
+                className="object-cover"
+              />
             </div>
           ) : (
             <div className="w-full h-40 rounded-xl bg-muted border border-border mb-6 flex items-center justify-center">
@@ -139,7 +159,9 @@ export default async function FatwaDetailPage({ params }: { params: Promise<{ sl
                   {fatwa.answer}
                 </p>
               ) : (
-                <p className="text-muted-foreground italic">Jawaab qoraal ah lama gelin.</p>
+                <p className="text-muted-foreground italic">
+                  Jawaab qoraal ah lama gelin.
+                </p>
               )}
             </section>
 
@@ -157,16 +179,22 @@ export default async function FatwaDetailPage({ params }: { params: Promise<{ sl
                       allowFullScreen
                     />
                   ) : (
-                    <video src={fatwa.videoFile || ""} controls className="w-full h-full" />
+                    <video
+                      src={fatwa.videoFile || ""}
+                      controls
+                      className="w-full h-full"
+                    />
                   )}
                 </div>
               ) : (
-                <p className="text-muted-foreground italic">Video jawaab ah lama gelin.</p>
+                <p className="text-muted-foreground italic">
+                  Video jawaab ah lama gelin.
+                </p>
               )}
             </section>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

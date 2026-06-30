@@ -1,105 +1,111 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo, useState } from "react"
-import { Mic } from "lucide-react"
-import { LectureCard } from "@/components/lecture-card"
-import { cn } from "@/lib/utils"
+import { useEffect, useMemo, useState } from "react";
+import { Mic } from "lucide-react";
+import { LectureCard } from "@/components/lecture-card";
+import { buildApiUrl } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
-type TabType = "qudbad" | "muxaadaro"
+type TabType = "qudbad" | "muxaadaro";
 
 type BackendLecture = {
-  _id: string
-  title: string
-  description?: string
-  image?: string | null
-  videoFile?: string | null
-  category?: string | null
-  type?: string | null
+  _id: string;
+  title: string;
+  description?: string;
+  image?: string | null;
+  videoFile?: string | null;
+  category?: string | null;
+  type?: string | null;
   createdBy?: {
-    _id?: string
-    name?: string
-  } | null
-  featured?: boolean
-  isActive?: boolean
-  createdAt?: string
-}
+    _id?: string;
+    name?: string;
+  } | null;
+  featured?: boolean;
+  isActive?: boolean;
+  createdAt?: string;
+};
 
 type LecturesResponse = {
-  status: boolean
+  status: boolean;
   data?: {
-    lectures?: BackendLecture[]
-    sermons?: BackendLecture[]
-  }
-}
+    lectures?: BackendLecture[];
+    sermons?: BackendLecture[];
+  };
+};
 
 type UICardLecture = {
-  id: string
-  title: string
-  description: string
-  date: string
-  author: string
-  category: TabType
-  imageUrl?: string
-  videoUrl?: string
-}
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  author: string;
+  category: TabType;
+  imageUrl?: string;
+  videoUrl?: string;
+};
 
 function resolveImageUrl(value?: string | null): string | undefined {
-  if (!value) return undefined
-  const image = value.trim()
-  if (!image) return undefined
-  if (image.toLowerCase().includes("no-image")) return undefined
-  if (image.startsWith("data:image/")) return image
-  if (image.startsWith("/") || /^https?:\/\//i.test(image)) return image
-  return image
+  if (!value) return undefined;
+  const image = value.trim();
+  if (!image) return undefined;
+  if (image.toLowerCase().includes("no-image")) return undefined;
+  if (image.startsWith("data:image/")) return image;
+  if (image.startsWith("/") || /^https?:\/\//i.test(image)) return image;
+  return image;
 }
 
 function formatDate(value?: string): string {
-  if (!value) return "Taariikh lama helin"
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return "Taariikh lama helin"
+  if (!value) return "Taariikh lama helin";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Taariikh lama helin";
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
-  })
+  });
 }
 
 export default function MuxaadaroPage() {
-  const [activeTab, setActiveTab] = useState<TabType>("qudbad")
-  const [lectures, setLectures] = useState<UICardLecture[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState<TabType>("qudbad");
+  const [lectures, setLectures] = useState<UICardLecture[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController()
+    const controller = new AbortController();
 
     const loadLectures = async () => {
       try {
-        setIsLoading(true)
-        setError(null)
+        setIsLoading(true);
+        setError(null);
 
-        const response = await fetch("/api/lectures", {
+        const response = await fetch(buildApiUrl("/lectures"), {
           signal: controller.signal,
           cache: "no-store",
-        })
-        const sermonsResponse = await fetch("/api/sermons", {
+        });
+        const sermonsResponse = await fetch(buildApiUrl("/sermons"), {
           signal: controller.signal,
           cache: "no-store",
-        })
+        });
 
         if (!response.ok || !sermonsResponse.ok) {
           throw new Error(
-            `Failed with status lectures=${response.status}, sermons=${sermonsResponse.status}`
-          )
+            `Failed with status lectures=${response.status}, sermons=${sermonsResponse.status}`,
+          );
         }
 
-        const payload = (await response.json()) as LecturesResponse
-        const sermonsPayload = (await sermonsResponse.json()) as LecturesResponse
+        const payload = (await response.json()) as LecturesResponse;
+        const sermonsPayload =
+          (await sermonsResponse.json()) as LecturesResponse;
 
-        const lectureList = payload.data?.lectures ?? []
-        const sermonsList = sermonsPayload.data?.sermons ?? sermonsPayload.data?.lectures ?? []
+        const lectureList = payload.data?.lectures ?? [];
+        const sermonsList =
+          sermonsPayload.data?.sermons ?? sermonsPayload.data?.lectures ?? [];
 
-        const mapByCategory = (items: BackendLecture[], category: TabType): UICardLecture[] =>
+        const mapByCategory = (
+          items: BackendLecture[],
+          category: TabType,
+        ): UICardLecture[] =>
           items
             .filter((item) => item.isActive !== false)
             .map((item) => ({
@@ -111,29 +117,29 @@ export default function MuxaadaroPage() {
               category,
               imageUrl: resolveImageUrl(item.image),
               videoUrl: item.videoFile || undefined,
-            }))
+            }));
 
         const mapped = [
           ...mapByCategory(lectureList, "qudbad"),
           ...mapByCategory(sermonsList, "muxaadaro"),
-        ]
+        ];
 
-        setLectures(mapped)
+        setLectures(mapped);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return
-        setError("Xogta muxaadarooyinka lama heli karo hadda.")
+        if (err instanceof Error && err.name === "AbortError") return;
+        setError("Xogta muxaadarooyinka lama heli karo hadda.");
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
+    };
 
-    void loadLectures()
-    return () => controller.abort()
-  }, [])
+    void loadLectures();
+    return () => controller.abort();
+  }, []);
 
   const filteredLectures = useMemo(() => {
-    return lectures.filter((lecture) => lecture.category === activeTab)
-  }, [lectures, activeTab])
+    return lectures.filter((lecture) => lecture.category === activeTab);
+  }, [lectures, activeTab]);
 
   return (
     <div className="min-h-screen bg-background text-foreground pt-16 pb-20">
@@ -149,9 +155,10 @@ export default function MuxaadaroPage() {
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight font-serif text-primary">
             Muxaadarooyinka & <span className="text-secondary">Qudbadaha</span>
           </h1>
-          
+
           <p className="max-w-2xl text-muted-foreground text-base md:text-lg font-medium leading-relaxed">
-            Dhageyso muxaadarooyinka iyo qudbadaha jimcaha ee ay jeediyay Sheekh Dr. Cabdifataax.
+            Dhageyso muxaadarooyinka iyo qudbadaha jimcaha ee ay jeediyay Sheekh
+            Dr. Cabdifataax.
           </p>
         </div>
 
@@ -164,7 +171,7 @@ export default function MuxaadaroPage() {
                 "px-10 py-3 rounded-full text-sm font-bold transition-all duration-300 transform",
                 activeTab === "qudbad"
                   ? "bg-secondary text-secondary-foreground shadow-md scale-105"
-                  : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/60"
+                  : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/60",
               )}
             >
               Qudbadaha Jimcaha
@@ -175,7 +182,7 @@ export default function MuxaadaroPage() {
                 "px-10 py-3 rounded-full text-sm font-bold transition-all duration-300 transform",
                 activeTab === "muxaadaro"
                   ? "bg-secondary text-secondary-foreground shadow-md scale-105"
-                  : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/60"
+                  : "bg-transparent text-muted-foreground hover:text-foreground hover:bg-background/60",
               )}
             >
               Muxaadarooyinka
@@ -186,7 +193,9 @@ export default function MuxaadaroPage() {
         {/* List */}
         <div className="max-w-6xl mx-auto space-y-6">
           {isLoading && (
-            <div className="py-24 text-center text-muted-foreground">Fadlan sug, xogta ayaa soo socota...</div>
+            <div className="py-24 text-center text-muted-foreground">
+              Fadlan sug, xogta ayaa soo socota...
+            </div>
           )}
 
           {!isLoading && error && (
@@ -195,17 +204,19 @@ export default function MuxaadaroPage() {
             </div>
           )}
 
-          {!isLoading && !error && filteredLectures.map((lecture) => (
-            <LectureCard
-              key={lecture.id}
-              title={lecture.title}
-              description={lecture.description}
-              date={lecture.date}
-              author={lecture.author}
-              imageUrl={lecture.imageUrl}
-              videoUrl={lecture.videoUrl}
-            />
-          ))}
+          {!isLoading &&
+            !error &&
+            filteredLectures.map((lecture) => (
+              <LectureCard
+                key={lecture.id}
+                title={lecture.title}
+                description={lecture.description}
+                date={lecture.date}
+                author={lecture.author}
+                imageUrl={lecture.imageUrl}
+                videoUrl={lecture.videoUrl}
+              />
+            ))}
 
           {!isLoading && !error && filteredLectures.length === 0 && (
             <div className="py-32 text-center">
@@ -222,5 +233,5 @@ export default function MuxaadaroPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,35 +1,28 @@
-import { NextResponse } from "next/server"
+import { NextResponse } from "next/server";
+import { buildApiUrl } from "@/lib/api";
 
 export async function GET() {
   try {
-    const baseUrl = process.env.VITE_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL
-
-    if (!baseUrl) {
-      return NextResponse.json(
-        { status: false, message: "API base URL is not configured" },
-        { status: 500 }
-      )
-    }
-
-    const upstream = await fetch(`${baseUrl}/sermons`, {
+    const upstream = await fetch(buildApiUrl("/sermons"), {
       cache: "no-store",
       headers: {
         Accept: "application/json",
       },
-    })
+    });
 
-    const text = await upstream.text()
+    const text = await upstream.text();
 
     return new NextResponse(text, {
       status: upstream.status,
       headers: {
-        "content-type": upstream.headers.get("content-type") || "application/json",
+        "content-type":
+          upstream.headers.get("content-type") || "application/json",
       },
-    })
+    });
   } catch {
     return NextResponse.json(
       { status: false, message: "Failed to fetch sermons from backend" },
-      { status: 502 }
-    )
+      { status: 502 },
+    );
   }
 }
