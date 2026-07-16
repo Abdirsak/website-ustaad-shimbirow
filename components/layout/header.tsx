@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BASE_NAV_ITEMS, type NavItem, SOCIAL_LINKS } from "@/lib/constants";
 import { ModeToggle } from "@/components/mode-toggle";
-import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { cn } from "@/lib/utils";
 import { buildApiUrl } from "@/lib/api";
@@ -35,7 +34,7 @@ const slides = [
 
     reverse: false,
 
-    logoClass: "max-w-[320px]",
+    logoClass: "max-w-[190px] sm:max-w-[260px] lg:max-w-[320px]",
     imageClass: "w-[180px] h-[180px] md:w-[240px] md:h-[240px]",
   },
 
@@ -48,7 +47,7 @@ const slides = [
 
     reverse: true,
 
-    logoClass: "max-w-[550px] scale-110",
+    logoClass: "max-w-[210px] sm:max-w-[300px] md:max-w-[550px] md:scale-110",
     imageClass: "w-[180px] h-[180px] md:w-[250px] md:h-[250px]",
   },
 
@@ -61,7 +60,7 @@ const slides = [
 
     reverse: true,
 
-    logoClass: "max-w-[550px] scale-110",
+    logoClass: "max-w-[210px] sm:max-w-[300px] md:max-w-[550px] md:scale-110",
     imageClass: "w-[180px] h-[180px] md:w-[250px] md:h-[250px]",
   },
 ];
@@ -111,8 +110,8 @@ export function Header() {
   return (
     <header className="w-full border-b bg-background">
       <div className="w-full border-b border-border bg-slate-950/95 text-white/90">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6">
-          <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 py-2 text-xs sm:flex-row sm:px-6">
+          <div className="flex flex-col items-center gap-1.5 text-muted-foreground min-[420px]:flex-row min-[420px]:gap-3">
             <a
               href="mailto:shimbirow@googlemail.com"
               className="flex items-center gap-1 hover:text-primary transition-colors"
@@ -163,7 +162,7 @@ export function Header() {
       </div>
 
       <div className="w-full ">
-        <div className="relative overflow-hidden bg-muted min-h-[320px] md:min-h-[380px] dark:bg-slate-900 p-8 mb-6">
+        <div className="relative mb-4 overflow-hidden bg-muted px-3 py-5 dark:bg-slate-900 sm:mb-6 sm:px-6 sm:py-7 lg:px-8">
           <div
             className="flex w-full transition-transform duration-700"
             style={{ transform: `translateX(-${activeSlide * 100}%)` }}
@@ -171,78 +170,78 @@ export function Header() {
             {slides.map((slide, index) => (
               <div
                 key={`${slide.logo}-${index}`}
-                className="min-w-full h-[320px] md:h-[380px] flex items-center"
+                className="flex min-h-[380px] min-w-full items-center sm:min-h-[400px] md:min-h-[380px]"
               >
-                <div className="w-full px-8 md:px-16">
+                <div className="mx-auto w-full max-w-[1440px] px-1 sm:px-4 md:px-8">
                   {slide.reverse ? (
-                    <div className="grid grid-cols-12 items-center gap-6">
+                    <div className="grid grid-cols-2 items-center gap-x-3 gap-y-5 md:grid-cols-12 md:gap-6">
                       {/* IMAGE LEFT */}
-                      <div className="col-span-4 flex justify-center">
+                      <div className="order-2 flex justify-center md:order-1 md:col-span-4">
                         <Image
                           src={slide.image}
                           alt={`Slide ${index + 1}`}
                           width={280}
                           height={280}
-                          className="w-[180px] h-[180px] lg:w-[260px] lg:h-[260px] rounded-full object-cover border-4 border-white/20"
+                          className="h-[120px] w-[120px] rounded-full border-4 border-white/20 object-cover sm:h-[155px] sm:w-[155px] md:h-[200px] md:w-[200px] lg:h-[260px] lg:w-[260px]"
                         />
                       </div>
 
                       {/* TEXT CENTER */}
-                      <div className="col-span-4 text-center">
-                        <p className="uppercase tracking-[0.4em] text-muted-foreground text-sm">
+                      <div className="order-1 col-span-2 px-2 text-center md:order-2 md:col-span-4 md:px-0">
+                        <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs sm:tracking-[0.3em] lg:text-sm lg:tracking-[0.4em]">
                           Hoyga Diinta Iyo Dhaqanka
                         </p>
 
-                        <h2 className="mt-4 text-foreground font-bold text-3xl lg:text-5xl leading-tight">
+                        <h2 className="mx-auto mt-2 max-w-md text-2xl font-bold leading-tight text-foreground sm:text-3xl md:mt-4 lg:text-5xl">
                           {slide.text}
                         </h2>
                       </div>
 
                       {/* LOGO RIGHT */}
-                      <div className="col-span-4 flex justify-center">
+                      <div className="order-3 flex min-w-0 justify-center md:col-span-4">
                         <Image
                           src={slide.logo}
                           alt="Logo"
                           width={600}
                           height={250}
                           priority={index === 0}
-                          className={`w-full h-auto object-contain transition-all duration-500 ${slide.logoClass}`}
+                          className={`h-auto w-full object-contain transition-all duration-500 ${slide.logoClass}`}
                         />
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-12 items-center gap-6">
+                    <div className="grid grid-cols-2 items-center gap-x-3 gap-y-5 md:grid-cols-12 md:gap-6">
                       {/* LOGO LEFT */}
-                      <div className="col-span-4 flex justify-center">
+                      <div className="order-2 flex min-w-0 justify-center md:order-1 md:col-span-4">
                         <Image
                           src={slide.logo}
                           alt="Logo"
                           width={600}
                           height={250}
                           priority={index === 0}
-                          className={`w-full h-auto object-contain transition-all duration-500 ${slide.logoClass}`}
+                          className={`h-auto w-full object-contain transition-all duration-500 ${slide.logoClass}`}
                         />
                       </div>
 
                       {/* TEXT CENTER */}
-                      <div className="col-span-4 text-center">
-                        <p className="uppercase tracking-[0.4em] text-muted-foreground text-sm">
+                      <div className="order-1 col-span-2 px-2 text-center md:order-2 md:col-span-4 md:px-0">
+                        <p className="text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground sm:text-xs sm:tracking-[0.3em] lg:text-sm lg:tracking-[0.4em]">
                           Hoyga Diinta Iyo Dhaqanka
                         </p>
 
-                        <h2 className="mt-4 text-foreground font-bold text-3xl lg:text-5xl leading-tight">
+                        <h2 className="mx-auto mt-2 max-w-md text-2xl font-bold leading-tight text-foreground sm:text-3xl md:mt-4 lg:text-5xl">
                           {slide.text}
                         </h2>
                       </div>
 
                       {/* IMAGE RIGHT */}
-                      <div className="col-span-4 flex justify-center">
+                      <div className="order-3 flex justify-center md:col-span-4">
                         <Image
                           src={slide.image}
                           alt={`Slide ${index + 1}`}
                           width={280}
                           height={280}
-                          className="w-[180px] h-[180px] lg:w-[260px] lg:h-[260px] rounded-full object-cover border-4 border-border/20 dark:border-white/20"
+                          className="h-[120px] w-[120px] rounded-full border-4 border-border/20 object-cover sm:h-[155px] sm:w-[155px] md:h-[200px] md:w-[200px] lg:h-[260px] lg:w-[260px] dark:border-white/20"
                         />
                       </div>
                     </div>
@@ -252,7 +251,7 @@ export function Header() {
             ))}
           </div>
 
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="mt-3 flex items-center justify-center gap-3 sm:mt-5">
             {slides.map((_, index) => (
               <button
                 key={index}
@@ -269,7 +268,7 @@ export function Header() {
           </div>
         </div>
 
-        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center">
+        <div className="grid w-full grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]">
           <div />
 
           <nav className="hidden md:flex items-center gap-8 py-3 px-4">
@@ -328,7 +327,7 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex justify-end items-center gap-6 pr-6">
+          <div className="flex items-center justify-end gap-2 pr-3 sm:gap-4 sm:pr-6 md:gap-6">
             <ModeToggle />
             <MobileNav />
           </div>
